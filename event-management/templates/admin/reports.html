@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('admin.dashboard') }}">Admin Panel</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.events') }}">Events</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.students') }}">Students</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.attendance') }}">Attendance</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.reports') }}">Reports</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}">Public Site</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.logout') }}">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Analytics & Reports</h2>
+            <p class="text-muted">System analytics and performance metrics</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Event Popularity</h5>
+                </div>
+                <div class="card-body">
+                    {% if event_popularity %}
+                        <ul class="list-group list-group-flush">
+                            {% for event in event_popularity %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ event.title }}
+                                    <span class="badge bg-primary rounded-pill">{{ event.count }} registrations</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">No events found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Student Participation</h5>
+                </div>
+                <div class="card-body">
+                    {% if student_participation %}
+                        <ul class="list-group list-group-flush">
+                            {% for student in student_participation %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ student.name }}</strong><br>
+                                        <small class="text-muted">{{ student.email }}</small>
+                                    </div>
+                                    <span class="badge bg-success rounded-pill">{{ student.count }} events</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">No students found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

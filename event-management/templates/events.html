@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">All Events</h2>
+<div class="mb-4">
+    <div class="alert alert-info">
+        <h6><i class="bi bi-info-circle"></i> Event Management</h6>
+        <p class="mb-0">Only administrators can create and manage events. Contact your admin to add new events.</p>
+    </div>
+</div>
+
+<!-- Events List -->
+<div class="row">
+    {% if events %}
+        {% for event in events %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ event.title }}</h5>
+                        <p class="card-text"><strong>Date:</strong> {{ event.date }}</p>
+                        <p class="card-text"><strong>Location:</strong> {{ event.location }}</p>
+                        <hr>
+
+                        <h6>Registered Students:</h6>
+                        {% if event.registrations %}
+                            <ul class="list-unstyled">
+                                {% for reg in event.registrations %}
+                                    <li>{{ reg.student.name }} ({{ reg.student.email }})</li>
+                                {% endfor %}
+                            </ul>
+
+                            <hr>
+                            <h6>Feedback Results:</h6>
+                            {% if event.feedbacks %}
+                                {% set avg = (event.feedbacks | map(attribute='rating') | sum) / (event.feedbacks | length) %}
+                                <p>Average Rating: <strong>{{ avg|round(2) }}</strong> / 5</p>
+                                <ul class="list-unstyled">
+                                    {% for fb in event.feedbacks %}
+                                        <li><strong>{{ fb.student.name }}</strong>: {{ fb.comment }}
+                                            <span class="badge bg-info">{{ fb.rating }}</span>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-muted">No feedback yet.</p>
+                            {% endif %}
+
+                            <hr>
+                            <!-- Feedback Form -->
+                            <h6>Submit Feedback:</h6>
+                            <form method="POST" action="{{ url_for('events.feedback') }}" class="mb-2">
+                                <input type="hidden" name="event_id" value="{{ event.id }}">
+                                <div class="mb-2">
+                                    <input type="email" name="email" class="form-control" placeholder="Your Email" required>
+                                </div>
+                                <div class="mb-2">
+                                    <select name="rating" class="form-select" required>
+                                        <option value="">Rating (1-5)</option>
+                                        {% for r in range(1,6) %}
+                                            <option value="{{ r }}">{{ r }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="text" name="comment" class="form-control" placeholder="Comment">
+                                </div>
+                                <button type="submit" class="btn btn-info btn-sm">Submit Feedback</button>
+                            </form>
+
+                            <!-- Attendance Form -->
+                            <form method="POST" action="{{ url_for('events.attendance') }}" class="mb-2">
+                                <input type="hidden" name="event_id" value="{{ event.id }}">
+                                <ul class="list-unstyled">
+                                    {% for reg in event.registrations %}
+                                        <li>
+                                            {{ reg.student.name }} ({{ reg.student.email }})
+                                            {% set att = reg.student.attendances | selectattr('event_id', 'equalto', event.id) | list %}
+                                            {% if att and att[0].status %}
+                                                <span class="badge bg-{{ 'success' if att[0].status == 'Present' else 'danger' }} ms-2">{{ att[0].status }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary ms-2">Not Marked</span>
+                                            {% endif %}
+                                            <select name="status_{{ reg.student.id }}" class="form-select form-select-sm d-inline w-auto ms-2">
+                                                <option value="Present">Present</option>
+                                                <option value="Absent">Absent</option>
+                                            </select>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                <button type="submit" class="btn btn-warning btn-sm">Mark Attendance</button>
+                            </form>
+                        {% else %}
+                            <p class="text-muted">No registrations yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No events found.</div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Bootstrap Icons CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+{% endblock %}

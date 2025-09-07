@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Mark Attendance</h2>
+
+<form method="POST">
+  <div class="mb-3">
+    <input type="number" class="form-control" name="student_id" placeholder="Student ID" required>
+  </div>
+  <div class="mb-3">
+    <input type="number" class="form-control" name="event_id" placeholder="Event ID" required>
+  </div>
+  <div class="mb-3">
+    <select name="status" class="form-select">
+      <option value="Present">Present</option>
+      <option value="Absent">Absent</option>
+    </select>
+  </div>
+  <button class="btn btn-warning">Submit</button>
+</form>
+{% endblock %}

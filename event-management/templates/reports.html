@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Reports</h2>
+
+<form method="get" class="mb-4">
+  <div class="row">
+    <div class="col-md-3">
+      <select name="event_type" class="form-select">
+        <option value="">All Event Types</option>
+        <option value="Workshop" {% if event_type=='Workshop' %}selected{% endif %}>Workshop</option>
+        <option value="Fest" {% if event_type=='Fest' %}selected{% endif %}>Fest</option>
+        <option value="Tech Talk" {% if event_type=='Tech Talk' %}selected{% endif %}>Tech Talk</option>
+        <option value="Hackathon" {% if event_type=='Hackathon' %}selected{% endif %}>Hackathon</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+  </div>
+</form>
+
+<h4>Registrations Per Event</h4>
+<table class="table table-bordered">
+  <thead><tr><th>Event</th><th>Registrations</th></tr></thead>
+  <tbody>
+    {% for r in registrations %}
+      <tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td></tr>
+    {% else %}
+      <tr><td colspan="2">No events found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h4>Attendance Percentage</h4>
+<table class="table table-bordered">
+  <thead><tr><th>Event</th><th>Attendance %</th></tr></thead>
+  <tbody>
+    {% for a in attendance %}
+      <tr><td>{{ a[0] }}</td><td>{{ a[1] }}%</td></tr>
+    {% else %}
+      <tr><td colspan="2">No attendance data.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h4>Event Popularity Report</h4>
+<table class="table table-bordered">
+  <thead><tr><th>Event</th><th>Registrations</th></tr></thead>
+  <tbody>
+    {% for e in event_popularity %}
+      <tr><td>{{ e[0] }}</td><td>{{ e[1] }}</td></tr>
+    {% else %}
+      <tr><td colspan="2">No events found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h4>Student Participation Report</h4>
+<table class="table table-bordered">
+  <thead><tr><th>Name</th><th>Email</th><th>Events Registered</th></tr></thead>
+  <tbody>
+    {% for s in student_participation %}
+      <tr><td>{{ s[0] }}</td><td>{{ s[1] }}</td><td>{{ s[2] }}</td></tr>
+    {% else %}
+      <tr><td colspan="3">No students found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h4>Top 3 Most Active Students</h4>
+<table class="table table-bordered">
+  <thead><tr><th>Name</th><th>Email</th><th>Events Attended</th></tr></thead>
+  <tbody>
+    {% for s in top_students %}
+      <tr class="table-success"><td><strong>{{ s[0] }}</strong></td><td><strong>{{ s[1] }}</strong></td><td><strong>{{ s[2] }}</strong></td></tr>
+    {% else %}
+      <tr><td colspan="3">No students found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h4>Event Feedback Summary</h4>
+<table class="table table-bordered">
+  <thead><tr><th>Event</th><th>Average Rating</th></tr></thead>
+  <tbody>
+    {% for f in feedback_summary %}
+      <tr><td>{{ f[0] }}</td><td>{% if f[1] is not none %}{{ f[1] }}{% else %}No feedback{% endif %}</td></tr>
+    {% else %}
+      <tr><td colspan="2">No events found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

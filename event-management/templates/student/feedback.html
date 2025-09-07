@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-success mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('student.dashboard') }}">Student Portal</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('student.dashboard') }}">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('student.register') }}">Register Event</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('student.my_events') }}">My Events</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('student.feedback') }}">Submit Feedback</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}">Public Site</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('student.logout') }}">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Submit Feedback</h2>
+            <p class="text-muted">Rate and review events you've attended</p>
+        </div>
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Feedback Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-star"></i> Event Feedback Form</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="event_id" class="form-label">Select Event</label>
+                            <select class="form-select" id="event_id" name="event_id" required>
+                                <option value="">Choose an event...</option>
+                                {% for event in events %}
+                                    <option value="{{ event.id }}" 
+                                            {% if request.args.get('event_id') == event.id|string %}selected{% endif %}>
+                                        {{ event.title }} - {{ event.date }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Rating (1-5 stars)</label>
+                            <div class="rating-input">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" id="rating1" value="1">
+                                    <label class="form-check-label" for="rating1">
+                                        <i class="bi bi-star-fill text-warning"></i> 1
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" id="rating2" value="2">
+                                    <label class="form-check-label" for="rating2">
+                                        <i class="bi bi-star-fill text-warning"></i> 2
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" id="rating3" value="3">
+                                    <label class="form-check-label" for="rating3">
+                                        <i class="bi bi-star-fill text-warning"></i> 3
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" id="rating4" value="4">
+                                    <label class="form-check-label" for="rating4">
+                                        <i class="bi bi-star-fill text-warning"></i> 4
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" id="rating5" value="5">
+                                    <label class="form-check-label" for="rating5">
+                                        <i class="bi bi-star-fill text-warning"></i> 5
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="comment" class="form-label">Comments (Optional)</label>
+                            <textarea class="form-control" id="comment" name="comment" rows="4" 
+                                      placeholder="Share your thoughts about the event..."></textarea>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> You can only submit feedback for events you're registered for. 
+                            If you've already submitted feedback, it will be updated.
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-star-fill"></i> Submit Feedback
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Instructions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-info-circle"></i> Feedback Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Rating Scale:</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-star-fill text-warning"></i> 1 - Poor</li>
+                        <li><i class="bi bi-star-fill text-warning"></i> 2 - Fair</li>
+                        <li><i class="bi bi-star-fill text-warning"></i> 3 - Good</li>
+                        <li><i class="bi bi-star-fill text-warning"></i> 4 - Very Good</li>
+                        <li><i class="bi bi-star-fill text-warning"></i> 5 - Excellent</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Tips for Good Feedback:</h6>
+                    <ul class="small">
+                        <li>Be honest and constructive</li>
+                        <li>Mention what you liked</li>
+                        <li>Suggest improvements if any</li>
+                        <li>Keep it respectful</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Available Events -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5><i class="bi bi-calendar-event"></i> Available Events</h5>
+                </div>
+                <div class="card-body">
+                    {% if events %}
+                        {% for event in events %}
+                            <div class="mb-2 p-2 border rounded">
+                                <h6 class="mb-1">{{ event.title }}</h6>
+                                <p class="mb-1 text-muted small">{{ event.date }}</p>
+                                <small class="text-muted">{{ event.event_type }}</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No events available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Icons CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+{% endblock %}
